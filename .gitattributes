@@ -1,0 +1,16 @@
+# 全倉一律 LF，避免 Windows 工作機與 CI 產生行尾差異
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pth binary
+*.pt binary
+*.zip binary
+*.pdf binary
+
+*.md text diff=markdown
+*.py text diff=python
+*.json text
+*.yml text
+*.yaml text

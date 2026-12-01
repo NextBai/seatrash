@@ -1,0 +1,68 @@
+name: CI
+
+# 全部工作都不需要 GPU、不需要資料集、也不需要權重：
+# tests/ 用 AST 讀 LIVE 腳本的常數，而不是 import 它們，所以 CI 只裝 pytest。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    name: 契約測試與倉庫閘門（Ubuntu）
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安裝最小依賴（只有 pytest，不含 torch）
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest==9.2.0
+
+      - name: 語法編譯檢查
+        run: python -m compileall -q .
+
+      - name: 一致性測試（推論契約／指標契約／taxonomy／切分／文件對照）
+        run: python -m pytest
+
+      - name: 倉庫閘門一：文件簡繁一致性
+        run: python tools/zh_variant_scan.py
+
+      - name: 倉庫閘門二：絕對路徑、行尾、編譯
+        run: python tools/repo_hygiene.py
+
+      - name: 倉庫閘門三：倉庫根推導深度
+        run: python tools/path_depth_audit.py
+
+  windows:
+    name: 同一套測試在 Windows 再跑一次
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安裝最小依賴
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest==9.2.0
+
+      - name: 一致性測試
+        run: python -m pytest

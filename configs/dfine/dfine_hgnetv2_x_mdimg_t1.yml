@@ -1,0 +1,115 @@
+# 本專案（MDImageNet 34 類）自訂設定，加在 external/D-FINE 內。
+# 上游：https://github.com/Peterande/D-FINE （Apache-2.0，快照 commit 267a6da6d04c8ad52e54120692896515b9e55981）。
+# 上游原始碼不隨本倉附上；路徑已改為發布倉相對，使用方式見 configs/README.md。
+# T1 night push: 8-epoch tune from ep35 EMA, AF/other VFL boost, no GT change.
+__include__: [
+  '../../../dataset/mdimg_detection.yml',
+  '../../../runtime.yml',
+  '../../include/dataloader.yml',
+  '../../include/optimizer.yml',
+  '../../include/dfine_hgnetv2.yml',
+]
+
+# T1 FAIL (LIVE 0.7574). Artifacts: archive/night_push/outputs/dfine_t1
+# 當時實際輸出寫在倉外的暫存 runs 目錄（未隨倉附上）
+output_dir: ./runs/dfine_t1
+
+DFINE:
+  backbone: HGNetv2
+
+HGNetv2:
+  name: 'B5'
+  return_idx: [1, 2, 3]
+  freeze_stem_only: True
+  freeze_at: 0
+  freeze_norm: True
+  pretrained: False
+
+HybridEncoder:
+  hidden_dim: 384
+  dim_feedforward: 2048
+
+DFINETransformer:
+  feat_channels: [384, 384, 384]
+  reg_scale: 8
+
+eval_spatial_size: [960, 960]
+
+optimizer:
+  type: AdamW
+  params:
+    -
+      params: '^(?=.*backbone)(?!.*norm|bn).*$'
+      lr: 0.0000005
+    -
+      params: '^(?=.*(?:encoder|decoder))(?=.*(?:norm|bn)).*$'
+      weight_decay: 0.
+  lr: 0.00005
+  betas: [0.9, 0.999]
+  weight_decay: 0.000125
+
+clip_max_norm: 0.1
+gradient_accumulate_every: 5
+
+epochs: 8
+
+use_amp: True
+use_ema: True
+ema:
+  type: ModelEMA
+  decay: 0.9999
+  warmups: 100
+  start: 0
+
+lr_warmup_scheduler:
+  type: LinearWarmup
+  warmup_duration: 50
+
+DFINECriterion:
+  weight_dict: {loss_vfl: 1, loss_bbox: 5, loss_giou: 2, loss_fgl: 0.15, loss_ddf: 1.5}
+  losses: ['vfl', 'boxes', 'local']
+  alpha: 0.75
+  gamma: 2.0
+  reg_max: 32
+  class_boost: {19: 2.0, 26: 2.0}
+  matcher:
+    type: HungarianMatcher
+    weight_dict: {cost_class: 2, cost_bbox: 5, cost_giou: 2}
+    alpha: 0.25
+    gamma: 2.0
+
+train_dataloader:
+  total_batch_size: 6
+  num_workers: 8
+  pin_memory: True
+  prefetch_factor: 2
+  dataset:
+    transforms:
+      ops:
+        - {type: RandomPhotometricDistort, p: 0.5}
+        - {type: RandomZoomOut, fill: 0}
+        - {type: RandomIoUCrop, p: 0.8}
+        - {type: SanitizeBoundingBoxes, min_size: 1}
+        - {type: RandomHorizontalFlip}
+        - {type: Resize, size: [960, 960]}
+        - {type: SanitizeBoundingBoxes, min_size: 1}
+        - {type: ConvertPILImage, dtype: 'float32', scale: True}
+        - {type: ConvertBoxes, fmt: 'cxcywh', normalize: True}
+      policy:
+        name: stop_epoch
+        epoch: 72
+        ops: ['RandomPhotometricDistort', 'RandomZoomOut', 'RandomIoUCrop']
+  collate_fn:
+    type: BatchImageCollateFunction
+    base_size: 960
+    base_size_repeat: 3
+    stop_epoch: 72
+    ema_restart_decay: 0.9999
+
+val_dataloader:
+  total_batch_size: 8
+  dataset:
+    transforms:
+      ops:
+        - {type: Resize, size: [960, 960]}
+        - {type: ConvertPILImage, dtype: 'float32', scale: True}

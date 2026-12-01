@@ -1,0 +1,184 @@
+# 設計摘要：對應內部架構草稿未隨倉附上，實際可執行的訓練設定見 ecdet_x_mdimg.yml。
+# ECDet-X Training Configuration for MDImageNet
+# Based on EdgeCrafter v1.0 (commit 5085388)
+# Task: Marine Debris Detection (34 classes)
+# 內部架構草稿未隨倉附上，僅保留此設定摘要
+
+task: detection
+model_name: ecdet_x
+
+# Dataset
+dataset:
+  name: MDImageNet
+  root: ./research/data/MDImageNet
+  train_json: ./research/data/MDImageNet/train_label.json
+  val_json: ./research/data/MDImageNet/train_label.json  # Will split 80/20
+  val_split: 0.2
+  num_classes: 34
+
+# Model Architecture
+model:
+  backbone:
+    type: ECViT
+    variant: X
+    pretrained: true
+    checkpoint: ./models/ecdet/weights/pretrained/ecdet_x_o3652coco.pth
+    freeze_bn: false
+
+  neck:
+    type: FPN
+    in_channels: [256, 512, 1024, 2048]
+    out_channels: 256
+    num_outs: 5
+
+  head:
+    type: RTMDetHead
+    num_classes: 34
+    in_channels: 256
+    stacked_convs: 2
+    feat_channels: 256
+    anchor_generator:
+      type: MlvlPointGenerator
+      offset: 0
+      strides: [8, 16, 32, 64, 128]
+
+# Training
+train:
+  # Warmstart Phase (Phase 2)
+  epochs: 80
+  batch_size: 16  # RTX 5090 24GB
+  num_workers: 8
+
+  # Optimizer
+  optimizer:
+    type: AdamW
+    lr: 0.0002  # Base LR
+    weight_decay: 0.05
+    betas: [0.9, 0.999]
+
+  # LR Scheduler
+  lr_scheduler:
+    type: CosineAnnealingLR
+    T_max: 80
+    eta_min: 0.00002
+    warmup_epochs: 5
+    warmup_lr: 0.00002
+
+  # Loss
+  loss:
+    # Standard Phase 2 losses
+    bbox_loss:
+      type: GIoULoss
+      weight: 2.0
+    cls_loss:
+      type: QualityFocalLoss
+      weight: 1.0
+      beta: 2.0
+    obj_loss:
+      type: BCEWithLogitsLoss
+      weight: 1.0
+
+# Data Augmentation
+augmentation:
+  train:
+    # Phase 1: Dense Copy-Paste applied offline
+    # Phase 2: Standard augmentation
+    - RandomFlip:
+        prob: 0.5
+    - RandomBrightnessContrast:
+        brightness_limit: 0.2
+        contrast_limit: 0.2
+        prob: 0.5
+    - HueSaturationValue:
+        hue_shift_limit: 20
+        sat_shift_limit: 30
+        val_shift_limit: 20
+        prob: 0.5
+    - Blur:
+        blur_limit: 7
+        prob: 0.3
+    - GaussNoise:
+        var_limit: [10, 50]
+        prob: 0.3
+    - RandomScale:
+        scale_limit: [0.8, 1.2]
+        prob: 0.5
+    - Resize:
+        height: 960
+        width: 960
+        always_apply: true
+
+  val:
+    - Resize:
+        height: 960
+        width: 960
+        always_apply: true
+
+# Knowledge Distillation (Phase 3)
+distillation:
+  enabled: false  # Enable in Phase 3
+  teacher:
+    model: D-FINE-X
+    checkpoint: ./weights/dfine/dfine_x_epoch_best.pth
+
+  loss:
+    # Logits KD
+    kd_logits:
+      type: KLDivLoss
+      temperature: 4.0
+      weight: 1.0
+
+    # Box KD
+    kd_bbox:
+      type: L1Loss
+      weight: 2.0
+
+    # Feature KD
+    kd_feature:
+      type: MSELoss
+      weight: 0.5
+      stages: [2, 3, 4]  # C3, C4, C5
+
+# EMA
+ema:
+  enabled: true
+  decay: 0.9999
+  updates: 1000
+
+# Evaluation
+eval:
+  interval: 2  # Every 2 epochs
+  metric: mAP@0.5
+  save_best: true
+
+# Checkpoint
+checkpoint:
+  save_dir: ./assets/weights/ecdet/checkpoints
+  save_interval: 10
+  keep_last: 3
+
+# Logging
+logging:
+  log_dir: ./logs
+  log_interval: 50  # Every 50 iterations
+  tensorboard: true
+  wandb:
+    enabled: false
+    project: seatrash-2026
+    name: ecdet_x_mdimg
+
+# Reproducibility
+seed: 42
+deterministic: true
+
+# Device
+device: cuda
+mixed_precision: true  # FP16 training
+
+# Notes
+# Phase 1: Apply Dense Copy-Paste offline via tools/dense_copy_paste.py
+# Phase 2: Warmstart with this config (current)
+# Phase 3: Enable distillation.enabled = true after D-FINE-X converges
+# Phase 4: Add AF/Others noise handling (update loss section)
+# Phase 5: Pseudo-labeling (separate config)
+# Phase 6: EMA + checkpoint soup (ensemble.py)

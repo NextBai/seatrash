@@ -1,0 +1,22 @@
+# SeaTrash Detection — requirements.lock
+# Generated: 2026-08-20
+# Pin critical dependencies. Re-generate with: pip freeze > requirements.lock
+#
+# Install: pip install -r requirements.lock
+
+# ── Core ML stack (pinned) ────────────────────────────────────────
+torch==2.11.0+cu128
+torchvision==0.26.0+cu128
+numpy==2.4.6
+
+# ── Detection models (pinned) ─────────────────────────────────────
+ensemble-boxes==1.0.9
+pycocotools==2.0.8
+rfdetr==1.9.3
+
+# ── Data augmentation ─────────────────────────────────────────────
+albumentations==2.0.8
+
+# ── Image I/O and vision ops ──────────────────────────────────────
+opencv-python==5.0.0.93
+Pillow==12.2.0

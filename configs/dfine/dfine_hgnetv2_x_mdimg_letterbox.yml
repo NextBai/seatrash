@@ -1,0 +1,114 @@
+# 本專案（MDImageNet 34 類）自訂設定，加在 external/D-FINE 內。
+# 上游：https://github.com/Peterande/D-FINE （Apache-2.0，快照 commit 267a6da6d04c8ad52e54120692896515b9e55981）。
+# 上游原始碼不隨本倉附上；路徑已改為發布倉相對，使用方式見 configs/README.md。
+# T3: D-FINE-X letterbox retrain from O365→COCO pretrained.
+# Pitfalls avoided:
+#   - NOT resume from stretch-960 EMA (T1 FAIL)
+#   - NOT merge val into train
+#   - NOT class_boost / GT change on 19/26
+#   - NOT collate interpolate (would stretch the padded canvas)
+#   - train/val use the SAME Resize(max_size=960)+PadToSize (bottom-right)
+#   - eval_spatial_size stays 960 so decoder anchors match the canvas
+__include__: [
+  '../../../dataset/mdimg_detection.yml',
+  '../../../runtime.yml',
+  '../../include/dataloader.yml',
+  '../../include/optimizer.yml',
+  '../../include/dfine_hgnetv2.yml',
+]
+
+output_dir: ./runs/dfine_letterbox
+
+DFINE:
+  backbone: HGNetv2
+
+HGNetv2:
+  name: 'B5'
+  return_idx: [1, 2, 3]
+  freeze_stem_only: True
+  freeze_at: 0
+  freeze_norm: True
+  pretrained: False
+
+HybridEncoder:
+  hidden_dim: 384
+  dim_feedforward: 2048
+
+DFINETransformer:
+  feat_channels: [384, 384, 384]
+  reg_scale: 8
+
+eval_spatial_size: [960, 960]
+checkpoint_freq: 4
+
+optimizer:
+  type: AdamW
+  params:
+    -
+      params: '^(?=.*backbone)(?!.*norm|bn).*$'
+      lr: 0.0000025
+    -
+      params: '^(?=.*(?:encoder|decoder))(?=.*(?:norm|bn)).*$'
+      weight_decay: 0.
+  lr: 0.00025
+  betas: [0.9, 0.999]
+  weight_decay: 0.000125
+
+clip_max_norm: 0.1
+gradient_accumulate_every: 5
+
+# Official obj2custom is 36 epochs; stretch run peaked ~ep35.
+epochs: 36
+
+use_amp: True
+use_ema: True
+ema:
+  type: ModelEMA
+  decay: 0.9999
+  warmups: 1000
+  start: 0
+
+lr_warmup_scheduler:
+  type: LinearWarmup
+  warmup_duration: 500
+
+# Letterbox: shorter-edge Resize is capped by max_size so the long edge is 960,
+# then PadToSize fills the short edge (bottom-right, fill=0 like D-FINE ZoomOut).
+# Do NOT set collate base_size_repeat — F.interpolate would stretch the pad.
+train_dataloader:
+  total_batch_size: 6
+  num_workers: 8
+  pin_memory: True
+  prefetch_factor: 2
+  dataset:
+    transforms:
+      ops:
+        - {type: RandomPhotometricDistort, p: 0.5}
+        - {type: RandomZoomOut, fill: 0}
+        - {type: RandomIoUCrop, p: 0.8}
+        - {type: SanitizeBoundingBoxes, min_size: 1}
+        - {type: RandomHorizontalFlip}
+        - {type: ResizeMaxEdge, max_edge: 960}
+        - {type: PadToSize, size: [960, 960], fill: 0}
+        - {type: SanitizeBoundingBoxes, min_size: 1}
+        - {type: ConvertPILImage, dtype: 'float32', scale: True}
+        - {type: ConvertBoxes, fmt: 'cxcywh', normalize: True}
+      policy:
+        name: stop_epoch
+        epoch: 30
+        ops: ['RandomPhotometricDistort', 'RandomZoomOut', 'RandomIoUCrop']
+  collate_fn:
+    type: BatchImageCollateFunction
+    base_size: 960
+    base_size_repeat: null
+    stop_epoch: 30
+    ema_restart_decay: 0.9999
+
+val_dataloader:
+  total_batch_size: 8
+  dataset:
+    transforms:
+      ops:
+        - {type: ResizeMaxEdge, max_edge: 960}
+        - {type: PadToSize, size: [960, 960], fill: 0}
+        - {type: ConvertPILImage, dtype: 'float32', scale: True}

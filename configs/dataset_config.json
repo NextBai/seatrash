@@ -1,0 +1,77 @@
+{
+  "dataset": {
+    "name": "MDImageNet_2026",
+    "train_json": "research/data/MDImageNet/train_label.json",
+    "image_dir": "research/data/MDImageNet/images",
+    "num_images": 15127,
+    "num_annotations": 32189,
+    "num_classes": 34
+  },
+  "categories": [
+    {"id": 0, "name": "plastic_bottle"},
+    {"id": 1, "name": "plastic_bottle_cap"},
+    {"id": 2, "name": "non_pet_food_beverage_container"},
+    {"id": 3, "name": "non_food_plastic_bottle"},
+    {"id": 4, "name": "takeaway_beverage_cup"},
+    {"id": 5, "name": "straw"},
+    {"id": 6, "name": "disposable_tableware"},
+    {"id": 7, "name": "plastic_bag"},
+    {"id": 8, "name": "food_wrapper"},
+    {"id": 9, "name": "metal_can"},
+    {"id": 10, "name": "cigarette_butt"},
+    {"id": 11, "name": "lighter"},
+    {"id": 12, "name": "drink_carton"},
+    {"id": 13, "name": "glass_bottle"},
+    {"id": 14, "name": "fishing_net_rope"},
+    {"id": 15, "name": "fishing_buoy_float"},
+    {"id": 16, "name": "fishing_gear"},
+    {"id": 17, "name": "syringe_needle"},
+    {"id": 18, "name": "toothbrush"},
+    {"id": 19, "name": "other"},
+    {"id": 20, "name": "plastic_lid"},
+    {"id": 21, "name": "cup"},
+    {"id": 22, "name": "foam_buoy_float"},
+    {"id": 23, "name": "cigarette_pack"},
+    {"id": 24, "name": "textile"},
+    {"id": 25, "name": "net_like_item"},
+    {"id": 26, "name": "anthropogenic_fragment"},
+    {"id": 27, "name": "disposable_food_container"},
+    {"id": 28, "name": "soft_float"},
+    {"id": 29, "name": "foam_container"},
+    {"id": 30, "name": "non_pet_food_container"},
+    {"id": 31, "name": "non_food_plastic_container"},
+    {"id": 32, "name": "aluminum_packaging"},
+    {"id": 33, "name": "fish_trap_and_bait"}
+  ],
+  "class_distribution": {
+    "0": 5641, "1": 1361, "2": 412, "3": 898, "4": 388,
+    "5": 680, "6": 310, "7": 911, "8": 798, "9": 431,
+    "10": 612, "11": 449, "12": 466, "13": 1060, "14": 1804,
+    "15": 1715, "16": 169, "17": 112, "18": 178, "19": 1590,
+    "20": 207, "21": 374, "22": 2174, "23": 139, "24": 337,
+    "25": 304, "26": 6107, "27": 720, "28": 1159, "29": 312,
+    "30": 144, "31": 62, "32": 13, "33": 152
+  },
+  "tail_classes": {
+    "threshold": 300,
+    "ids": [20, 18, 16, 33, 30, 23, 17, 31, 32],
+    "detail": {
+      "20": {"name": "plastic_lid", "count": 207},
+      "18": {"name": "toothbrush", "count": 178},
+      "16": {"name": "fishing_gear", "count": 169},
+      "33": {"name": "fish_trap_and_bait", "count": 152},
+      "30": {"name": "non_pet_food_container", "count": 144},
+      "23": {"name": "cigarette_pack", "count": 139},
+      "17": {"name": "syringe_needle", "count": 112},
+      "31": {"name": "non_food_plastic_container", "count": 62},
+      "32": {"name": "aluminum_packaging", "count": 13}
+    },
+    "notes": "aluminum_packaging has only 13 samples across 13 images — extreme tail, Dense CP critical"
+  },
+  "dense_cp_target_count": 800,
+  "image_stats": {
+    "resolution_median": [1108, 1477],
+    "orientation": {"landscape": 6771, "portrait": 8127, "square": 229},
+    "object_size_pct": {"small": 0.3, "medium": 12.6, "large": 87.1}
+  }
+}

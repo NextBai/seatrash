@@ -1,0 +1,42 @@
+# 資料與訓練產物（一律不進版本控制）
+/data/*
+!/data/MANIFEST.json
+!/data/README.md
+/Data/
+/runs/
+/models/*
+!/models/README.md
+/ensemble/outputs/
+/research/data/
+/research/checkpoints/
+/research/weights/
+/wandb/
+
+# 推論快取
+*.json.gz
+/ensemble/outputs/cache/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 編輯器／系統
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# 本地覆寫與憑證
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+secrets*.json

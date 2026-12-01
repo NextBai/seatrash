@@ -1,0 +1,43 @@
+{
+  "phase": "Phase 0 Step 10+11",
+  "date": "2026-08-21",
+  "mode": "self_consistency",
+  "all_pass": true,
+  "results": {
+    "gt_as_pred": {
+      "expected": 1.0,
+      "actual": 1.0,
+      "pass": true,
+      "note": "本賽瓶頸驗證前置：IoU 匹配 + 類別完全正確的最優情況"
+    },
+    "coord_perturbed": {
+      "before": 1.0,
+      "after": 0.9422409534629225,
+      "perturbation": "U(-0.3, +0.3) × (w, h) for 10% boxes",
+      "threshold_prior": 0.95,
+      "pass": true,
+      "note": "先驗閾值 < 0.95；實測值供皇上校準（不在本關阻擋）"
+    },
+    "label_shuffled": {
+      "expected_max": 0.02,
+      "actual": 0.005368492952298767,
+      "pass": true,
+      "note": "本賽瓶頸驗證：分類偏誤 > 定位誤差；不過則評估有根本缺陷"
+    },
+    "empty_pred": {
+      "expected": 0.0,
+      "actual": 0.0,
+      "pass": true,
+      "per_class_nan_filtered": true,
+      "note": "邊界穩健性"
+    }
+  },
+  "_provenance": {
+    "produced_by": "eval_map50.py --self-test",
+    "phase": "Phase 0 Step 10+11",
+    "gt": "data/splits/val.json（1,512 圖／3,297 標註／34 類）",
+    "metric": "macro mAP@0.5（pycocotools，IoU=0.5，34 類 AP50 平均）",
+    "date_recorded": "2026-08-21",
+    "note": "本檔為留存快照中的原始輸出，僅新增 _provenance 區塊說明出處，四關數值未改動。"
+  }
+}

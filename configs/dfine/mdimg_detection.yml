@@ -1,0 +1,43 @@
+# 本專案（MDImageNet 34 類）自訂設定，加在 external/D-FINE 內。
+# 上游：https://github.com/Peterande/D-FINE （Apache-2.0，快照 commit 267a6da6d04c8ad52e54120692896515b9e55981）。
+# 上游原始碼不隨本倉附上；路徑已改為發布倉相對，使用方式見 configs/README.md。
+task: detection
+
+evaluator:
+  type: CocoEvaluator
+  iou_types: ['bbox']
+
+num_classes: 34
+remap_mscoco_category: False
+
+train_dataloader:
+  type: DataLoader
+  dataset:
+    type: CocoDetection
+    img_folder: ./data/splits/images/train
+    ann_file: ./data/splits/train_dcp.json
+    return_masks: False
+    transforms:
+      type: Compose
+      ops: ~
+  shuffle: True
+  num_workers: 8
+  drop_last: True
+  collate_fn:
+    type: BatchImageCollateFunction
+
+val_dataloader:
+  type: DataLoader
+  dataset:
+    type: CocoDetection
+    img_folder: ./data/splits/images/val
+    ann_file: ./data/splits/val.json
+    return_masks: False
+    transforms:
+      type: Compose
+      ops: ~
+  shuffle: False
+  num_workers: 8
+  drop_last: False
+  collate_fn:
+    type: BatchImageCollateFunction
