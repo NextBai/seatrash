@@ -158,8 +158,10 @@ SIMPLIFIED_TO_TRADITIONAL = {
     if len(v) == 1 and v != k and "→" not in v
 }
 
+# 網頁靜態檔是後來補進清單的：webapp／demo 的 .css、.html、.js 一向含對外可見的中文，
+# 但舊清單只看副檔名清單裡那幾種，等於讓這些檔案完全遊走於字形閘門之外。
 TEXT_SUFFIXES = {".md", ".json", ".yml", ".yaml", ".txt", ".py", ".cfg", ".ini", ".lock",
-                 ".toml", ".mmd"}
+                 ".toml", ".mmd", ".css", ".html", ".js"}
 # 沒有副檔名但確實是文字的倉庫檔（副檔名清單抓不到，漏過一次）
 NAME_TARGETS = {".gitignore", ".gitattributes", "LICENSE", "NOTICE"}
 SKIP_DIR_PARTS = {"archive", ".git", "__pycache__", ".venv", ".pytest_cache"}
