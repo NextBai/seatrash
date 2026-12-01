@@ -1,7 +1,18 @@
 # SeaTrash — 海廢影像偵測（MDImageNet 34 類）
 
+[![CI](https://github.com/NextBai/seatrash-marine-debris/actions/workflows/ci.yml/badge.svg)](https://github.com/NextBai/seatrash-marine-debris/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
+[![Model](https://img.shields.io/badge/🤗-model-yellow)](https://huggingface.co/LawrenceBai/seatrash-marine-debris)
+[![Results board](https://img.shields.io/badge/HF%20Space-results__board-orange)](https://huggingface.co/spaces/LawrenceBai/seatrash-results)
+
 **2026 海廢影像辨識國際 AI 競賽**參賽實作的公開技術紀錄。
 方法：**三個異構偵測器 + 加權盒子融合（WBF）**，不靠單一更大的模型。
+
+> **零安裝速覽**：成績鏈、逐類實測、融合協定與證偽清單都整理成中英可切換的純靜態結果板，
+> 託管在 Hugging Face 的免費 **Static** Space（Gradio／Docker Space 的免費 CPU 額度需要 PRO，
+> 故選零依賴的靜態方案）：<https://huggingface.co/spaces/LawrenceBai/seatrash-results>。
+> 三支 LIVE 權重（1.94 GB）在 <https://huggingface.co/LawrenceBai/seatrash-marine-debris>。
+> GitHub 帳號是 `NextBai`、Hugging Face 帳號是 `LawrenceBai`，同一人的兩套身分。
 
 > English: [README.en.md](README.en.md) · 授權與歸屬：[docs/LICENSE_AND_ATTRIBUTION.md](docs/LICENSE_AND_ATTRIBUTION.md)
 > 定位：**賽後公開的技術紀錄**（初步階段截止 2026-09-01）。本倉不主張名次，

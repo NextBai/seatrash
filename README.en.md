@@ -1,5 +1,20 @@
 # SeaTrash — Marine Debris Detection (MDImageNet, 34 classes)
 
+[![CI](https://github.com/NextBai/seatrash-marine-debris/actions/workflows/ci.yml/badge.svg)](https://github.com/NextBai/seatrash-marine-debris/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
+[![Model](https://img.shields.io/badge/🤗-model-yellow)](https://huggingface.co/LawrenceBai/seatrash-marine-debris)
+[![Results board](https://img.shields.io/badge/HF%20Space-results__board-orange)](https://huggingface.co/spaces/LawrenceBai/seatrash-results)
+
+**Zero-install overview**: the score chain, per-class measurements, the fusion
+protocol and the refuted-experiment list are collected on a bilingual static
+results board hosted on Hugging Face's free **Static** Space (the free CPU tier of
+Gradio/Docker Spaces requires PRO, hence the dependency-free static option):
+<https://huggingface.co/spaces/LawrenceBai/seatrash-results>. The three LIVE
+weights (1.94 GB) live at
+<https://huggingface.co/LawrenceBai/seatrash-marine-debris>. The GitHub account is
+`NextBai` and the Hugging Face account is `LawrenceBai` — two identities, one
+person.
+
 Public technical record of an entry to the **2026 International Marine Debris
 Image Recognition Challenge**. Approach: **three heterogeneous detectors fused with
 weighted boxes fusion (WBF)** — the gain comes from source diversity, not from one
