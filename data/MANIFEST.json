@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "project": "seatrash-marine-debris",
+  "generated": "2026-12-01",
+  "policy": {
+    "why_no_data_in_repo": "本倉不隨附影像、標註與訓練權重：體積（約 11 GB）與授權（第三方資料集需各自同意）。本 MANIFEST 記錄可驗證的身分資訊（數量、大小、SHA256、來源），取得方式見 scripts/fetch_data.py。",
+    "count_vocabulary": {
+      "indexed": "標註檔（COCO JSON / CSV）中記錄的筆數",
+      "files_in_research_archive": "研究資產快照（本機留存）中實際存在的檔案數，不等於本 GitHub 倉的內容",
+      "not_archived": "執行當下存在、但未被納入留存快照的資料"
+    },
+    "url_verification": "只有 url_verified=true 的連結在本倉或留存資產中留有直接證據（下載紀錄或 SHA256 比對）。其餘僅為常見專案首頁，未經本倉驗證，請自行確認授權後再使用。",
+    "license_osi_approved_semantics": "欄位名稱沿用 OSI 一詞，實際語意是「是否屬於公開認可的開放授權（可再散布、可作衍生）」。OSI 的認證清單本身只涵蓋軟體授權，CC BY 4.0 這類資料授權不在其中——CC BY 4.0 屬於 Open Definition（開放定義）認證。因此本檔的 true 讀作「開放授權成立」，不是「取得 OSI 認證」。欄位名不改，因為 scripts/fetch_data.py 會讀取它；語意以本條為準，對照說明見 docs/LICENSE_AND_ATTRIBUTION.md §3。",
+    "split_definitions": "configs/splits/split_train.json 與 split_val.json 是 LIVE 切分的權威定義（13,615 + 1,512 = 15,127，無重疊），隨倉附上；research/data/unified/ 下的 train/val 為另一套 stratified 切分，僅供 EDA 與探針參考。"
+  },
+  "datasets": [
+    {
+      "name": "MDImageNet",
+      "role": "唯一主訓練／評估資料集（本專案 34 類 taxonomy 的來源）",
+      "publisher": "國家海洋研究院 NAMR（海洋委員會）",
+      "license": "CC BY 4.0",
+      "license_osi_approved": true,
+      "license_note": "CC BY 4.0 允許再散布與衍生使用，條件是署名來源（國家海洋研究院）並標示修改；本條目的 true 依 policy.license_osi_approved_semantics 讀作「屬於開放授權」，非「取得 OSI 認證」。",
+      "homepage": "https://mdimagenet.namr.gov.tw",
+      "statistics_page": "https://mdimagenet.namr.gov.tw/namrOceanTrash/statistics",
+      "url_verified": true,
+      "acquisition": "官網需註冊與同意條款，無公開直連；見 scripts/fetch_data.py 的指引",
+      "expected_paths": {
+        "labels": "research/data/MDImageNet/train_label.json",
+        "images": "research/data/MDImageNet/images/"
+      },
+      "counts": {
+        "indexed_images": 15127,
+        "indexed_annotations": 32189,
+        "categories": 34,
+        "files_in_research_archive_images_dir": 3430,
+        "coverage_note": "留存快照只含 3,430 張影像檔，標註索引為 15,127 張（22.7%）；影像檔本身需由官網取得，本倉不附。"
+      },
+      "label_file": {
+        "path": "research/data/MDImageNet/train_label.json",
+        "bytes": 9566474,
+        "sha256": "23dc675cc27765f790a7f0d97f23b36a28070e96ebf081394cdb0319f645c4ed"
+      },
+      "constraints": [
+        "標註類別不可改動（34 類 id 0-33 連續）",
+        "測試集禁止人工檢視（僅自動化統計）"
+      ]
+    },
+    {
+      "name": "TACO",
+      "role": "外部物件來源，僅供 Dense Copy-Paste 圖庫（不進訓練標註）",
+      "license": "MIT",
+      "license_osi_approved": true,
+      "homepage": "https://taco.paulinzari.it",
+      "url_verified": false,
+      "acquisition": "官方倉庫/網頁提供分割與標註；本倉未記錄當時實際下載 URL，請自行確認版本與授權",
+      "expected_paths": {
+        "annotations": "research/data/TACO/meta_df.csv",
+        "images": "research/data/TACO/data/"
+      },
+      "counts": {
+        "indexed_annotation_rows": 4784,
+        "files_in_research_archive_images_dir": 1500,
+        "bank_objects_cut": 1385,
+        "records_dropped_at_cut": 1251
+      },
+      "annotation_file": {
+        "path": "research/data/TACO/meta_df.csv",
+        "bytes": 501007,
+        "sha256": "af07401cbc7653dc436eec5f2e8e3d63803ed4a901b10e3d85c7d2566867e277"
+      }
+    },
+    {
+      "name": "SeaClear Marine Debris Dataset",
+      "role": "外部物件來源，僅供 Dense Copy-Paste 圖庫（不進訓練標註）",
+      "license": "自訂／未取得 OSI 認證授權（見下方 license_note）",
+      "license_osi_approved": false,
+      "license_note": "留存資產中未找到授權條款原文；dataset.json 亦無 license 欄位。因授權狀態不明，本專案將 SeaClear 限縮為「僅產生 Dense CP 物件、不進入訓練標註」，並在正式發布時預設停用。",
+      "homepage": null,
+      "url_verified": false,
+      "provenance_evidence": "dataset.json 的 images[].url 指向 app.supervise.ly（Roboflow 前身）工作區 h5un6l2bnaz1vj8a9qgms4，屬於該平台的 COCO 匯出格式",
+      "expected_paths": {
+        "annotations": "research/data/SeaClear/Seaclear Marine Debris Dataset/dataset.json",
+        "images": "research/data/SeaClear/Seaclear Marine Debris Dataset/"
+      },
+      "counts": {
+        "indexed_images": 8610,
+        "indexed_annotations": 31555,
+        "categories": 40,
+        "files_in_research_archive_jpg": 8610,
+        "bank_objects_cut": 1461,
+        "records_dropped_at_cut": 20238,
+        "mapping_note": "SeaClear 40 類中，configs/class_mapping.json 記錄 13 條候選對映；R6「非海廢自動 DROP」後實際入庫 7 條（見 research/docs/PHASE0_REPORT.md §2.4）。"
+      },
+      "annotation_file": {
+        "path": "research/data/SeaClear/Seaclear Marine Debris Dataset/dataset.json",
+        "bytes": 39545954,
+        "sha256": "86ec4dd27ef4ef57cd1e8099022b4a8bd4581743790995cab47057cba4c47103"
+      }
+    },
+    {
+      "name": "marine-debris-yolo.v1i.coco (Roboflow Universe)",
+      "role": "外部資料來源候選，經 taxonomy 檢查後全數 DROP，未影響任何結果",
+      "license": "Roboflow Universe 各別授權（當時記錄為 CC BY 4.0，未經本倉驗證）",
+      "license_osi_approved": null,
+      "url_verified": false,
+      "homepage": null,
+      "expected_paths": {
+        "annotations": "research/data/marine-debris-yolo.v1i.coco/{train,valid,test}/_annotations.coco.json"
+      },
+      "counts": {
+        "categories": 8,
+        "records_dropped_at_cut": 41205,
+        "bank_objects_cut": 0,
+        "decision": "8 類對 34 類無可靠對映（C1 白名單），全部剔除"
+      },
+      "not_archived": true,
+      "archive_note": "留存快照中已無此目錄；僅存在於 bank_stats.json 的剔除統計。"
+    },
+    {
+      "name": "prelim test set（競賽測試集）",
+      "role": "僅做自動化影像特性分析（test_profile.json），用於增強參數校準；不做人工檢視",
+      "license": "競賽主辦方提供，未公開授權",
+      "license_osi_approved": false,
+      "homepage": null,
+      "url_verified": false,
+      "expected_paths": {
+        "images": "data/test_dataset/prelim test set/"
+      },
+      "counts": {
+        "analyzed_images": 2092,
+        "failed": 0
+      },
+      "not_archived": true,
+      "archive_note": "影像未隨留存快照附上；統計摘要（test_profile.json）亦列為非隨附衍生檔。"
+    }
+  ],
+  "external_weights": [
+    {
+      "name": "D-FINE-X obj2coco（預訓練）",
+      "license": "Apache-2.0",
+      "url": "https://github.com/Peterande/storage/releases/download/dfinev1.0/dfine_x_obj2coco.pth",
+      "url_verified": true,
+      "expected_path": "models/dfine/weights/pretrained/dfine_x_obj2coco.pth",
+      "bytes": 252140594,
+      "sha256": "39361855c21f8c4757a9bb777a7ff134ae8aa110d0db67a374f081e44c2ce04b"
+    },
+    {
+      "name": "ECDet-X Objects365→COCO（預訓練）",
+      "license": "Apache-2.0",
+      "url": null,
+      "url_verified": false,
+      "acquisition_note": "由 EdgeCrafter 上游釋出取得；本倉未記錄當時實際 URL",
+      "expected_path": "models/ecdet/weights/pretrained/ecdet_x_o3652coco.pth",
+      "bytes": 200357826,
+      "sha256": "be9c77cd4def8aadd0cc679944ba57412f363de2d44f7c6b900289e61316314c"
+    },
+    {
+      "name": "EC-ViT-S+（EdgeCrafter backbone 前置）",
+      "license": "Apache-2.0",
+      "url": null,
+      "url_verified": false,
+      "expected_path": "models/ecdet/weights/ecvitsplus.pth",
+      "bytes": 117070244,
+      "sha256": "d620be57e4c81e9ab4ec57b716f529bf5ade7a9e422d60d9c0722113bb7fa0be"
+    },
+    {
+      "name": "SAM 2.1 hiera-large（離線 mask 工具）",
+      "license": "Apache-2.0",
+      "url": "https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt",
+      "hf_repo": "https://huggingface.co/facebook/sam2.1-hiera-large",
+      "url_verified": true,
+      "expected_path": "research/checkpoints/sam2_hiera_large/sam2.1_hiera_large.pt",
+      "bytes": 898083611,
+      "sha256": "2647878d5dfa5098f2f8649825738a9345572bae2d4350a2468587ece47dd318",
+      "constraint": "僅用於產生 Dense CP 物件的 mask，不蒸餾進 backbone、不進入訓練／推論權重"
+    }
+  ],
+  "project_weights_not_shipped_here": [
+    {
+      "name": "D-FINE-X MDImageNet epoch-35 best（LIVE 來源 1）",
+      "expected_path": "models/dfine/weights/dfine_x_mdimg_epoch35_best.pth",
+      "bytes": 1004469853,
+      "sha256": "fa315784c4507d8f573497ded6f6cc3d1fbe69e511db594e2e6f49d71bd3aa2d",
+      "hosting": "見 models/README.md（Hugging Face 倉庫）"
+    },
+    {
+      "name": "ECDet-X MDImageNet best（LIVE 來源 2）",
+      "expected_path": "models/ecdet/weights/ecdet_x_mdimg_best.pth",
+      "bytes": 799959213,
+      "sha256": "e08a6bfa0ff1b829af8c384b069f3f84847ecf496e7ea9211db98a9c5f03fd95",
+      "hosting": "見 models/README.md"
+    },
+    {
+      "name": "RF-DETR-L best_ema（LIVE 來源 3）",
+      "expected_path": "models/rfdetr/weights/checkpoint_best_ema.pth",
+      "bytes": 137791121,
+      "sha256": "30be26bd90250107a773ef1eee85a025045febf6bcc9051f182b0e5057db89d4",
+      "hosting": "見 models/README.md"
+    }
+  ],
+  "derived_artifacts_not_shipped": [
+    {
+      "path": "research/data/unified/mdimagenet_train.json",
+      "role": "訓練 split（COCO）",
+      "bytes": 9131045,
+      "sha256": "904e72715aa724289c3bb7ca612bd14e4809bf99813b8a000e33e9a53778b602",
+      "counts": {
+        "images": 13631,
+        "annotations": 29041
+      },
+      "regenerate_with": "python research/scripts/yolo2coco.py"
+    },
+    {
+      "path": "research/data/unified/mdimagenet_val.json",
+      "role": "驗證 split（COCO）",
+      "bytes": 996670,
+      "sha256": "c8f50329b41f765eb80f77d522328713b3a3b4ab8f2ef0d1c35add1546eb5681",
+      "counts": {
+        "images": 1496,
+        "annotations": 3148
+      },
+      "regenerate_with": "python research/scripts/yolo2coco.py"
+    },
+    {
+      "path": "research/data/unified/mdimagenet_train_augmented.json",
+      "role": "預計算增強後的訓練索引（探針 #1 arm B/C 使用）",
+      "bytes": 84640118,
+      "sha256": "b543182e636b682b13da4228759c07793a5e09f47ffbea0e8c84d81b734ad194",
+      "counts": {
+        "image_entries": 122679,
+        "annotations": 261369,
+        "base_images": 13631,
+        "entries_per_image": 9.0
+      },
+      "regenerate_with": "python research/scripts/precompute_augmentations.py"
+    },
+    {
+      "path": "research/data/external_dense_cp_bank/manifest.json",
+      "role": "Dense Copy-Paste 圖庫索引",
+      "bytes": 1685587,
+      "sha256": "425b6b449416ba61a7a31a8adb110b74f2e468d07d721d2bf7bccdbd51eb546b",
+      "counts": {
+        "objects": 2996,
+        "by_source": {
+          "SeaClear": 1461,
+          "TACO": 1385,
+          "MDImageNet_SAM2": 150
+        },
+        "files_in_objects_dir": 3146,
+        "file_count_note": "2,996 張物件裁圖 + 150 張 SAM2 mask（10 類 × 每類 15）= 3,146 檔",
+        "sam2_mask_class_ids": [2, 11, 15, 16, 17, 18, 22, 23, 28, 33],
+        "sam2_mask_class_note": "這 10 類寫死在 research/scripts/sam2_mask_extractor.py:54 的 TAIL_10，動機是 PHASE0_REPORT 記的「10 個 0 物件類需 SAM2 mask（探針 #15）」——指外部圖庫對該類貢獻 0 個物件，不是標註量最少。它與 configs/dataset_config.json 的 tail_classes.ids（門檻 300、共 9 類）是兩套不同的定義；本倉照實記錄兩者，不回頭統一。"
+      },
+      "regenerate_with": "python research/scripts/cut_dense_cp_bank.py && python research/scripts/sam2_mask_extractor.py"
+    },
+    {
+      "path": "research/data/external_dense_cp_bank/bank_stats.json",
+      "role": "圖庫統計與剔除紀錄（本 MANIFEST 剔除數字的來源）",
+      "bytes": 1247,
+      "sha256": "8efa5e84685ffe1a1c2e4571028b6e6b9e17bc099b3416d1ff6cc0cf1008c1ae"
+    },
+    {
+      "path": "research/data/test_profile.json",
+      "role": "競賽測試集的自動化影像特性統計（增強校準輸入）",
+      "counts": {
+        "images": 2092
+      },
+      "regenerate_with": "python research/scripts/test_profile.py"
+    },
+    {
+      "path": "data/splits/val.json",
+      "role": "LIVE 驗證 GT（F3 閘門與 ensemble 評估實際使用的檔案）",
+      "bytes": 561851,
+      "sha256": "d9e2f00a8cb5afdd7c5b142b38f28b4a8cffa4776c8da4e9b9b5a841380b55b8",
+      "counts": {
+        "images": 1512,
+        "annotations": 3297,
+        "categories": 34
+      },
+      "discrepancy_note": "本檔 1,512 圖／3,297 標註由 configs/splits/split_val.json（1,512 個 image id）逐 id 篩自 research/data/MDImageNet/train_label.json 得到，實測標註數 3,297；split_train.json（13,615 id）對應 28,892，兩者合計 32,189 = MDImageNet 標註總數，切分完整無遺漏。相對地 research/data/unified/mdimagenet_val.json 的 1,496／3,148 是 yolo2coco.py 以 seed=42 另行做的 stratified 切分，與本 LIVE split 只有 133 張重疊 —— 兩者是不同的分割，不是同一分割的先後版本。訓練與評估以本檔為準。",
+      "regenerate_with": "python research/scripts/phase1_dense_cp/dense_copy_paste.py（split id 清單隨倉附上：configs/splits/）"
+    },
+    {
+      "path": "data/splits/train_dcp.json",
+      "role": "T3 letterbox 訓練標註（含 Dense Copy-Paste 合成影像）",
+      "bytes": 6030356,
+      "sha256": "1bae13d7e9b95c55a54b93f56dea5788ff69e7ccfc717add83f48b6cdc54766d",
+      "counts": {
+        "images": 15741,
+        "annotations": 35179,
+        "categories": 34
+      }
+    },
+    {
+      "path": "research/data/splits_coco/annotations/instances_train2017.json",
+      "role": "同 data/splits/train_dcp.json 的 COCO 命名副本（pycocotools 需要該檔名）",
+      "bytes": 6030356,
+      "sha256_prefix": "1bae13d7e9b95c55"
+    },
+    {
+      "path": "research/data/splits_coco/annotations/instances_val2017.json",
+      "role": "同 data/splits/val.json 的 COCO 命名副本",
+      "bytes": 561851,
+      "sha256_prefix": "d9e2f00a8cb5afdd"
+    }
+  ],
+  "shipped_config_files": [
+    {
+      "path": "configs/class_mapping.json",
+      "sha256": "8b77a49e6b36013eafc05bf68664b7ba796adfe1cba93dc33bdb5c0db76dc067"
+    },
+    {
+      "path": "configs/dataset_config.json",
+      "sha256": "a5c7dce405847d67157aa9c27ff568522fcc5c45a7c955fb7e15429e13878143"
+    },
+    {
+      "path": "configs/splits/split_train.json",
+      "bytes": 272300,
+      "sha256": "ae4364ae1bbb5bf3e399e9c3996a7e7734d074d04d9c4929afbf5ce14fa96296"
+    },
+    {
+      "path": "configs/splits/split_val.json",
+      "bytes": 30240,
+      "sha256": "cfd93fbd4cac8b1f7d49e0bdbc55340c272a927b72b3ccbbe1c6e22cb933776d"
+    },
+    {
+      "path": "configs/splits/seaclear_image_index.txt",
+      "bytes": 428205,
+      "sha256": "501f0af4790372c03a83b3e3098bacfbc727ffbb1fc16799801ad3114410de1d"
+    }
+  ]
+}
