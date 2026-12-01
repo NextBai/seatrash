@@ -42,3 +42,16 @@ Thumbs.db
 *.key
 credentials*.json
 secrets*.json
+
+# ── Coding Agent 產物（一律不入版）──────────────────────────────────
+.claude/
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+.qoder/
+.cursor/
+.cursorrules
+.windsurfrules
+.aider*
+.github/copilot-instructions.md
+docs/superpowers/

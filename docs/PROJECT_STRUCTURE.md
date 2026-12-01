@@ -60,7 +60,7 @@ seatrash-marine-debris/
 │   └── dead_scripts/                 SAHI／TTA／診斷、舊 ensemble、WBF 掃描（31 支）
 │
 ├── docs/                             技術文件（見下方索引）
-├── tools/                            倉庫衛生檢查（繁簡掃描、路徑深度審計）
+├── tools/                            倉庫衛生檢查（繁簡掃描、路徑深度審計、代理檔檢查）
 ├── tests/                            無 GPU 的一致性測試
 └── .github/workflows/ci.yml          pytest + 三個閘門 + compileall
 ```

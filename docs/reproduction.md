@@ -156,7 +156,7 @@ python infer_submit.py --input <image_dir> --output <predictions.json>
 ```bash
 python -m pytest                     # pytest.ini 已設定 testpaths = tests
 python tools/zh_variant_scan.py      # 文件簡繁一致性閘門
-python tools/repo_hygiene.py         # 絕對路徑、行尾、編譯檢查
+python tools/repo_hygiene.py         # 絕對路徑、行尾、編譯檢查、代理檔
 python tools/path_depth_audit.py     # 以 __file__ 推倉庫根的層數
 ```
 

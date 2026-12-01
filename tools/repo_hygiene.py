@@ -7,7 +7,7 @@
 開頭的磁碟機代號、家目錄、Desktop 路徑、還有改檔時順手留下的 CR。
 這些都能用固定規則掃出來，不該留給人工。
 
-六項檢查
+七項檢查
 --------
 1. `absolute_paths`  —— 磁碟機代號、POSIX 家目錄、`Desktop/` 等本機絕對路徑
 2. `dead_links`      —— Markdown 相對連結指向不存在的檔
@@ -15,6 +15,7 @@
 4. `line_endings`    —— 文字檔殘留 CRLF／單獨 CR（本倉 `.gitattributes` 全倉 LF）
 5. `secret_shapes`   —— 長得像憑證的字串（token 前綴、PEM header、Bearer）
 6. `excluded_present` —— 發布閘規定不進倉的內容真的出現在樹裡（權重、影像、訓練產物）
+7. `agent_files`      —— Coding Agent 設定檔與產物目錄（對外發布一律排除）
 
 `archive/` 只跳過第 4 項與第 6 項的部分規則之外的全部檢查：
 歷史快照不翻新內容，但照樣不得洩漏本機路徑與憑證。
@@ -183,6 +184,40 @@ def check_excluded_content(root: Path = REPO_ROOT) -> list[str]:
     return findings
 
 
+# 7) Coding Agent 設定檔與產物
+#    這類檔記錄的是「用哪個代理、把工作怎麼丟給代理」，不是研究成果本身。
+#    一旦進公開倉，讀者看到的工作流程與實際狀況不符，而且要清就得改寫歷史
+#    ＋force-push（已合併 PR 的 refs/pull/N/head 仍在服務端留一份物件），
+#    成本與收益完全不對稱。所以規則放在最外層：路徑出現即違規，不看內容。
+AGENT_DIR_NAMES = {
+    ".claude", ".qoder", ".cursor", ".windsurf", ".aider", ".continue",
+    ".augment", ".kiro", ".zed", ".opencode", ".codex", ".superpowers",
+}
+AGENT_DIR_PATHS = {"docs/superpowers"}
+AGENT_FILE_NAMES = {
+    "CLAUDE.md", "AGENTS.md", "GEMINI.md", "QODER.md", "CURSOR.md",
+    ".cursorrules", ".windsurfrules", ".clinerules", ".aider.conf.yml",
+    ".mcp.json", "copilot-instructions.md",
+}
+
+
+def check_agent_files(root: Path = REPO_ROOT) -> list[str]:
+    """發布樹裡不得出現任何 Coding Agent 設定檔或代理產物目錄。"""
+    findings = []
+    for p in sorted(root.rglob("*")):
+        rel = _rel(p, root)
+        parts = rel.split("/")
+        if SKIP_DIR_PARTS & set(parts):
+            continue
+        if AGENT_DIR_NAMES & set(parts):
+            findings.append(f"[agent_files] {rel} 位於 Coding Agent 目錄")
+        elif "/".join(parts[:2]) in AGENT_DIR_PATHS:
+            findings.append(f"[agent_files] {rel} 屬於代理產物路徑")
+        elif p.name in AGENT_FILE_NAMES:
+            findings.append(f"[agent_files] {rel} 是 Coding Agent 設定檔")
+    return findings
+
+
 def run_all(root: Path = REPO_ROOT, max_mb: float = 50.0) -> list[str]:
     return (
         check_absolute_paths(root)
@@ -191,6 +226,7 @@ def run_all(root: Path = REPO_ROOT, max_mb: float = 50.0) -> list[str]:
         + check_line_endings(root)
         + check_secrets(root)
         + check_excluded_content(root)
+        + check_agent_files(root)
     )
 
 
@@ -209,7 +245,7 @@ def main(argv: list[str]) -> int:
             print(f)
         print(f"--- 衛生檢查違規 {len(findings)} 項 ---")
         return 1
-    print(f"--- 檢查 {len(iter_text_files(root))} 個文字檔，6 項衛生規則全過 ---")
+    print(f"--- 檢查 {len(iter_text_files(root))} 個文字檔，7 項衛生規則全過 ---")
     print("[OK] repo_hygiene")
     return 0
 

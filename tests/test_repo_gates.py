@@ -6,21 +6,37 @@
 """
 from __future__ import annotations
 
+import inspect
+
 import path_depth_audit
 import repo_hygiene
 import zh_variant_scan
 
+#: 衛生閘目前應有的七項檢查。增減規則時這個清單、CI 說明與本檔都要一起改。
+CHECKS = [
+    repo_hygiene.check_absolute_paths,
+    repo_hygiene.check_dead_links,
+    repo_hygiene.check_oversize,
+    repo_hygiene.check_line_endings,
+    repo_hygiene.check_secrets,
+    repo_hygiene.check_excluded_content,
+    repo_hygiene.check_agent_files,
+]
+
 
 def test_hygiene_rules_stay_registered():
-    checks = [
-        repo_hygiene.check_absolute_paths,
-        repo_hygiene.check_dead_links,
-        repo_hygiene.check_oversize,
-        repo_hygiene.check_line_endings,
-        repo_hygiene.check_secrets,
-        repo_hygiene.check_excluded_content,
-    ]
-    assert len(checks) == 6, "衛生規則增減時，CI 說明與本測試要一起更新"
+    assert len(CHECKS) == 7, "衛生規則增減時，CI 說明與本測試要一起更新"
+
+
+def test_hygiene_rules_are_wired_into_run_all():
+    """規則掛在清單上卻沒接進 `run_all()`，CI 就靜默地不再擋它。
+
+    `test_no_hygiene_findings` 只跑 run_all 的實際輸出，所以漏接的那一項永遠
+    不會紅。這裡直接讀 `run_all` 的來源，確認每一項都真的接了進去。
+    """
+    src = inspect.getsource(repo_hygiene.run_all)
+    missing = [f.__name__ for f in CHECKS if f.__name__ not in src]
+    assert not missing, "run_all() 沒把這些檢查排進去，CI 不會擋：\n  " + "\n  ".join(missing)
 
 
 def test_no_hygiene_findings():
@@ -56,6 +72,17 @@ KNOWN_SLIPS = [
     (0x6CA1, 0x6C92),
     (0x62A0, 0x6473),
     (0x998F, 0x993E),
+    # 第三批：拿本倉字典去掃四棵兄弟發布樹才暴露出來的缺口（字典缺這些碼位時，
+    # 隔壁倉的同類滑字連本倉的閘門也擋不住）。
+    (0x51CF, 0x6E1B),
+    (0x5219, 0x5247),
+    (0x7EA6, 0x7D04),
+    (0x9608, 0x95BE),
+    (0x626B, 0x6383),
+    (0x4FA5, 0x50E5),
+    (0x9971, 0x98FD),
+    (0x8BE5, 0x8A72),
+    (0x4ED3, 0x5009),
 ]
 
 
@@ -65,6 +92,7 @@ def test_variant_dictionary_covers_the_slips_we_actually_made():
     for slip, want in KNOWN_SLIPS:
         assert d.get(chr(slip)) == chr(want), f"字典少了 U+{slip:04X} → U+{want:04X}"
     assert all(k != v for k, v in d.items()), "字典裡有自身映射自身的條目"
+    assert "占" not in d, "占＝占卜是繁體正字，收進字典會誤判合法用法"
 
 
 def test_path_depth_audit_clean():

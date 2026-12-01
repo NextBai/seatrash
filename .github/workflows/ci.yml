@@ -42,7 +42,7 @@ jobs:
       - name: 倉庫閘門一：文件簡繁一致性
         run: python tools/zh_variant_scan.py
 
-      - name: 倉庫閘門二：絕對路徑、行尾、編譯
+      - name: 倉庫閘門二：絕對路徑、行尾、編譯、Coding Agent 檔
         run: python tools/repo_hygiene.py
 
       - name: 倉庫閘門三：倉庫根推導深度

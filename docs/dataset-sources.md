@@ -78,7 +78,7 @@
 |------|-----|
 | 解析度中位數 | 1108 × 1477（**直向為主**：8,127 張） |
 | 橫向 / 方幅 | 6,771 / 229 |
-| 物件面積占比 | small 0.3% / medium 12.6% / **large 87.1%** |
+| 物件面積佔比 | small 0.3% / medium 12.6% / **large 87.1%** |
 
 **87.1% 的實例屬於 large**，是本專案最重要的資料事實之一：它直接解釋了為什麼切片推論
 （SAHI）在此賽完全沒有空間（見 [`negative-results.md`](negative-results.md)），
@@ -131,7 +131,7 @@ Dense Copy-Paste 的規則是「外部來源只貢獻被摳出來的單一物件
 
 ## 3. 競賽測試集
 
-2,092 張（`data/test_dataset/prelim test set/`，隨仓不附、未留存）。
+2,092 張（`data/test_dataset/prelim test set/`，隨倉不附、未留存）。
 規矩是**禁止人工檢視**，只做自動化影像特性分析（`research/scripts/test_profile.py` →
 `research/data/test_profile.json`），作為增強參數校準的輸入之一。
 本倉不含任何測試集影像、GT 或測試集上的類別統計。

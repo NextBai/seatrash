@@ -102,7 +102,7 @@ Checks that need no GPU:
 ```bash
 python -m pytest                              # docs ↔ code consistency tests
 python tools/zh_variant_scan.py               # Traditional-Chinese consistency gate
-python tools/repo_hygiene.py                  # drive literals, line endings, compileall
+python tools/repo_hygiene.py                  # drive literals, line endings, compileall, agent files
 ```
 
 ## What this repository does and does not ship

@@ -92,7 +92,7 @@ python ensemble/scripts/optimized_inference.py --mode val
 ```bash
 python -m pytest                              # 文件↔程式碼一致性測試
 python tools/zh_variant_scan.py               # 繁體一致性閘門
-python tools/repo_hygiene.py                  # 絕對路徑、行尾、編譯檢查
+python tools/repo_hygiene.py                  # 絕對路徑、行尾、編譯檢查、代理檔
 ```
 
 ## 這個倉有什麼、沒有什麼
