@@ -95,7 +95,7 @@ Dense Copy-Paste 的規則是「外部來源只貢獻被摳出來的單一物件
 
 | 項目 | 值 |
 |------|-----|
-| 首頁 | https://taco.paulinzari.it |
+| 首頁 | `https://taco.paulinzari.it`（**已失靈**：2026-12-01 查證此網域無 DNS 記錄，Wayback Machine 亦無任何快照。倉內不改貼未經查證的替代位址，下載來源以留存標註檔本身為準） |
 | 授權 | 記錄為 MIT（**本倉未重新驗證**，`url_verified: false`） |
 | 標註 | `research/data/TACO/meta_df.csv`，501,007 bytes，SHA256 `af07401c…7e277` |
 | 索引 | 4,784 列標註；留存快照影像目錄 1,500 檔 |

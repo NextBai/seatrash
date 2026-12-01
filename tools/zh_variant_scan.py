@@ -4,17 +4,34 @@
 為什麼需要它
 ------------
 繁體文件在邊寫邊改的過程中最容易漏的不是錯字，而是「簡體字形」——
-四個、歸檔、摳圖、當時、相關這類詞在鍵盤上打得出來、看起來也-eye 熟，
+四個、歸檔、摳圖、當時、相關這類詞在鍵盤上打得出來、看起來也眼熟，
 人工校對會自動腦補成對的字。這個閘門只比對單一碼位，不做語意判斷，
 因此可以在 CI 每次推送時穩定擋住。
 
+為什麼連 `.gitignore` 也要掃：倉裡有文字的檔不止 `.md`／`.py`。註解、
+忽略規則、授權說明同樣會被人貼上簡體字，而這些檔沒有副檔名，靠副檔名
+清單篩會整批漏掉（本檔自己就漏過一次 `作為`）。
+
 規則與邊界
 ----------
-* 只列「該碼位在標準繁體裡不作为正字」的字，兩用字（如 系、面、注、分、台）
-  一律不收，避免誤判。
+* 只列「該碼位在標準繁體裡不作為正字」的字，兩用字（如 系、面、注、分、台）
+  一律不收，避免誤判。刻意不收的邊界案例見下方剔除清單的註解。
 * 預設掃描整個倉庫，但跳過 `archive/`（歷史快照不改寫）與本檔自己
   （對照表本身必然含簡體碼位）。
 * 有命中即 exit 1，讓 CI 擋下來。
+
+豁免標記（兩條，都要寫在來源裡，讓人看得見理由）
+--------------------------------------------------
+有些簡體碼位是「故意留著」的，不是滑字，改錯會弄壞功能。典型兩例：
+語言純度守衛的 `_SIMPLIFIED_HINTS` 清單（必須內嵌簡體特徵字才能比對）、
+以及「里程碑」這類「里」作繁體正字的詞（表裡 里→裡 對這類詞是誤判）。
+遇到這種情形不要從對照表刪字——刪掉就再也擋不住真正的滑字——而是標豁免：
+
+* 單行：在該行加註解 `zh-variant:allow`（`.md` 用 `<!-- zh-variant:allow -->`）。
+* 區塊：從 `zh-variant:allow-begin` 那行起到 `zh-variant:allow-end` 為止全部豁免，
+  適合一整段測試資料或對照表。
+
+標記本身不含簡體碼位，所以豁免是就地可查的；新增豁免時請一併寫上原因。
 
 用法
 ----
@@ -40,6 +57,19 @@ SIMPLIFIED_TO_TRADITIONAL = {
     "实": "實", "觉": "覺", "样": "樣", "标": "標", "准": "準", "质": "質",
     "级": "級", "图": "圖", "书": "書", "传": "傳", "伤": "傷", "价": "價",
 
+    # 第四批：2026-12-01 用 OpenCC s2t 對全倉逐字 diff 才抓出來的滑字。
+    # 這一批判得住是因為它們在繁體裡根本不是正字；刻意「不」收的是
+    # 干（若干）、台（平台／臺灣）、布（分布）、内（內 的合法異體）、
+    # 才／了／核／床／吃／群——這些在標準繁體裡站得住，收了會誤判。
+    "约": "約", "体": "體", "虚": "虛", "东": "東", "务": "務",
+    "们": "們", "阈": "閾", "几": "幾", "抢": "搶",
+
+    # 第三批：2026-12 本專案實際流出過的漏字
+    "坚": "堅", "场": "場", "圆": "圓", "专": "專", "转": "轉",
+
+    "轮": "輪", "违": "違", "历": "歷", "双": "雙", "页": "頁",
+    "题": "題", "额": "額", "风": "風", "难": "難", "经": "經",
+    "总": "總", "却": "卻", "应": "應", "参": "參", "复": "復/複",
     "创": "創", "删": "刪", "无": "無", "时": "時", "显": "顯", "来": "來",
     "极": "極", "构": "構", "检": "檢", "测": "測", "热": "熱", "爱": "愛",
 
@@ -102,7 +132,7 @@ SIMPLIFIED_TO_TRADITIONAL = {
     # 第三批：用 OpenCC s2t 逐檔 diff 找出的漏網字形（兩用字不收，見下方剔除清單）
     "训": "訓", "练": "練", "误": "誤", "没": "沒", "抠": "摳", "馏": "餾",
     # 第四批：跨倉 OpenCC 逐字 diff 才抓到的漏網字形（占＝占卜為繁體正字，故不收）
-    "减": "減", "则": "則", "约": "約", "阈": "閾", "扫": "掃", "侥": "僥", "饱": "飽", "该": "該", "仓": "倉", }
+    "减": "減", "则": "則", "扫": "掃", "侥": "僥", "饱": "飽", "该": "該", "仓": "倉", }
 # 明確剔除：碼位與繁體正字相同、或繁簡兩用的條目
 for _k in ("站", "彩", "那", "守", "宿", "座", "念", "意", "成", "指", "排", "括"):
     SIMPLIFIED_TO_TRADITIONAL.pop(_k, None)
@@ -111,8 +141,15 @@ SIMPLIFIED_TO_TRADITIONAL = {
     if len(v) == 1 and v != k and "→" not in v
 }
 
-TEXT_SUFFIXES = {".md", ".json", ".yml", ".yaml", ".txt", ".py", ".cfg", ".ini", ".lock"}
-SKIP_DIR_PARTS = {"archive", ".git", "__pycache__", ".venv"}
+TEXT_SUFFIXES = {".md", ".json", ".yml", ".yaml", ".txt", ".py", ".cfg", ".ini", ".lock",
+                 ".toml", ".mmd"}
+# 沒有副檔名但確實是文字的倉庫檔（副檔名清單抓不到，漏過一次）
+NAME_TARGETS = {".gitignore", ".gitattributes", "LICENSE", "NOTICE"}
+SKIP_DIR_PARTS = {"archive", ".git", "__pycache__", ".venv", ".pytest_cache"}
+
+ALLOW_LINE = "zh-variant:allow"
+ALLOW_BEGIN = "zh-variant:allow-begin"
+ALLOW_END = "zh-variant:allow-end"
 
 
 def iter_targets(bases: list[Path]) -> list[Path]:
@@ -122,7 +159,9 @@ def iter_targets(bases: list[Path]) -> list[Path]:
             files.append(base)
             continue
         for p in sorted(base.rglob("*")):
-            if not p.is_file() or p.suffix.lower() not in TEXT_SUFFIXES:
+            if not p.is_file():
+                continue
+            if p.suffix.lower() not in TEXT_SUFFIXES and p.name not in NAME_TARGETS:
                 continue
             if SKIP_DIR_PARTS & set(p.relative_to(REPO_ROOT).parts):
                 continue
@@ -135,15 +174,30 @@ def iter_targets(bases: list[Path]) -> list[Path]:
 def scan_file(path: Path) -> list[tuple[int, list[str], str]]:
     hits: list[tuple[int, list[str], str]] = []
     text = path.read_text(encoding="utf-8", errors="ignore")
+    inside_allow = False
     for lineno, line in enumerate(text.splitlines(), 1):
+        if ALLOW_BEGIN in line:
+            inside_allow = True
+            continue
+        if ALLOW_END in line:
+            inside_allow = False
+            continue
+        if inside_allow or ALLOW_LINE in line:
+            continue
         bad = sorted({ch for ch in line if ch in SIMPLIFIED_TO_TRADITIONAL})
         if bad:
             hits.append((lineno, bad, line.strip()[:100]))
     return hits
 
 
-def main(argv: list[str]) -> int:
-    bases = [ (REPO_ROOT / a).resolve() for a in argv ] or [REPO_ROOT]
+def _as_repo_path(target: str | Path) -> Path:
+    """把字串或 `pathlib.Path` 都解析成倉庫內的絕對路徑（讓本檔也能被 import 當成函式用）."""
+    p = Path(target)
+    return p.resolve() if p.is_absolute() else (REPO_ROOT / p).resolve()
+
+
+def main(argv: list[str | Path]) -> int:
+    bases = [_as_repo_path(a) for a in argv] or [REPO_ROOT]
     for base in bases:
         if not base.exists():
             print(f"[FATAL] 找不到掃描目標：{base}", file=sys.stderr)

@@ -74,7 +74,7 @@ SAM 2.1 的使用紅線：**只產生 Dense CP 物件的 mask，不蒸餾進 bac
 | 名稱 | 發布者／來源 | 授權 | 驗證 | 隨倉 |
 |------|--------------|------|------|------|
 | MDImageNet | 國家海洋研究院 NAMR，https://mdimagenet.namr.gov.tw | CC BY 4.0 | 官方平台直連**已驗證**；授權條款依發布頁面 | 否 |
-| TACO | https://taco.paulinzari.it | 記錄為 MIT | **轉述**（本倉未重新驗證授權原文） | 否 |
+| TACO | `https://taco.paulinzari.it`（2026-12-01 查證：網域已無 DNS 記錄，Wayback 無快照） | 記錄為 MIT | **轉述**（本倉未重新驗證授權原文；首頁已失靈，見 `dataset-sources.md` TACO 節） | 否 |
 | SeaClear Marine Debris Dataset | 留存標註的 `images[].url` 指向 app.supervise.ly 工作區 `h5un6l2bnaz1vj8a9qgms4` | — | **不明**（無授權原文） | 否 |
 | `marine-debris-yolo.v1i.coco` | Roboflow Universe（各別授權） | — | **轉述**；對映檢查全數 DROP，未影響結果 | 否 |
 | 競賽 prelim test set（2,092 張） | 主辦方 | 未公開授權 | 不合散布條件 | 否 |
