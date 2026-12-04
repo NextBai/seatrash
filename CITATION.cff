@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this code, the released weights, or the reported results, please cite this repository."
+title: "SeaTrash: 34-Class Marine-Debris Detection with a Three-Detector Ensemble"
+abstract: "D-FINE-X, ECDet-X, and RF-DETR-L fused by weighted box fusion for 34-class marine-debris detection on MDImageNet, published as a post-competition record with negative results retained."
+authors:
+  - family-names: Bai
+    given-names: Lawrence
+repository-code: "https://github.com/NextBai/seatrash-marine-debris"
+url: "https://huggingface.co/spaces/LawrenceBai/seatrash-results"
+license: Apache-2.0
+version: 1.0.0
+date-released: "2026-12-04"
+keywords:
+  - marine debris
+  - object detection
+  - ensemble learning
+  - weighted box fusion
+  - D-FINE
+  - RF-DETR
