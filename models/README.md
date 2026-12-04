@@ -4,7 +4,7 @@ GitHub 單檔上限 100 MB，本專案的 LIVE 權重最大 1.0 GB，而且權�
 因此本倉只放**身分資訊**（檔名、位元組數、SHA256）與**取回方式**；實際檔案在下面這個
 Hugging Face 倉庫，本目錄不隨倉附上任何 `.pth`。
 
-Hugging Face 模型倉：https://huggingface.co/LawrenceBai/seatrash-marine-debris
+Hugging Face 模型倉：https://huggingface.co/LawrenceBai/seatrash
 
 ## 本專案訓練出的 LIVE 權重（ensemble 的三個來源）
 
@@ -40,7 +40,7 @@ python scripts/fetch_data.py --weights        # 只抓 url_verified=true 的條�
 pip install huggingface_hub
 python - <<'PY'
 from huggingface_hub import snapshot_download
-snapshot_download("LawrenceBai/seatrash-marine-debris", repo_type="model",
+snapshot_download("LawrenceBai/seatrash", repo_type="model",
                   local_dir=".", allow_patterns=["dfine/**", "ecdet/**", "rfdetr/**"])
 PY
 ```
