@@ -5,7 +5,7 @@ abstract: "D-FINE-X, ECDet-X, and RF-DETR-L fused by weighted box fusion for 34-
 authors:
   - family-names: Bai
     given-names: Lawrence
-repository-code: "https://github.com/NextBai/seatrash-marine-debris"
+repository-code: "https://github.com/NextBai/seatrash"
 url: "https://huggingface.co/spaces/LawrenceBai/seatrash-results"
 license: Apache-2.0
 version: 1.0.0

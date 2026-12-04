@@ -26,7 +26,7 @@ SKIP_DIR_PARTS = {".git", "node_modules", "__pycache__", ".pytest_cache"}
 
 # 自有資產（repo／model／Space）與本倉實際引用的上游，逐條列明。
 ALLOW_PREFIXES = (
-    "https://github.com/NextBai/seatrash-marine-debris",  # 本倉，含 CI badge
+    "https://github.com/NextBai/seatrash",  # 本倉，含 CI badge
     "https://huggingface.co/LawrenceBai/seatrash-marine-debris",  # 權重倉
     "https://huggingface.co/spaces/LawrenceBai/seatrash-results",  # 靜態結果板
     "https://github.com/Peterande/D-FINE",  # 上游偵測器

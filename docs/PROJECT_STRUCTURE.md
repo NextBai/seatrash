@@ -15,7 +15,7 @@
 ## 隨倉附上的內容
 
 ```
-seatrash-marine-debris/
+seatrash/
 ├── README.md / README.en.md          雙語主文件
 ├── LICENSE                           Apache-2.0 全文
 ├── .gitattributes                    全倉 LF、二進位宣告

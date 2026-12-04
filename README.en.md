@@ -1,6 +1,6 @@
 # SeaTrash — Marine Debris Detection (MDImageNet, 34 classes)
 
-[![CI](https://github.com/NextBai/seatrash-marine-debris/actions/workflows/ci.yml/badge.svg)](https://github.com/NextBai/seatrash-marine-debris/actions/workflows/ci.yml)
+[![CI](https://github.com/NextBai/seatrash/actions/workflows/ci.yml/badge.svg)](https://github.com/NextBai/seatrash/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 [![Model](https://img.shields.io/badge/🤗-model-yellow)](https://huggingface.co/LawrenceBai/seatrash-marine-debris)
 [![Results board](https://img.shields.io/badge/HF%20Space-results__board-orange)](https://huggingface.co/spaces/LawrenceBai/seatrash-results)
@@ -179,7 +179,7 @@ the bottleneck is misclassification, not localisation. Raw output is shipped:
 @misc{seatrash2026,
   title  = {SeaTrash: Multi-source WBF Ensemble for Marine Debris Detection (MDImageNet)},
   year   = {2026},
-  url    = {https://github.com/NextBai/seatrash-marine-debris},
+  url    = {https://github.com/NextBai/seatrash},
   note   = {Val mAP@0.5 0.7659 (3-source WBF); test submission 0.7416315. Data: MDImageNet (NAMR, CC BY 4.0).}
 }
 ```
