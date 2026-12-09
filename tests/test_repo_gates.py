@@ -101,3 +101,36 @@ def test_path_depth_audit_clean():
         f"{rel}: {var} = Path(__file__).resolve(){expr}（{got}，需 {need}）"
         for rel, var, expr, got, need in bad
     )
+
+
+def test_hygiene_catches_absolute_path(tmp_path):
+    path = "C:" + "\\" + "Users" + "\\" + "alice" + "\\" + "project" + "\\" + "data.csv"
+    (tmp_path / "notes.md").write_text(f"local file: {path}\n", encoding="utf-8")
+    findings = repo_hygiene.check_absolute_paths(tmp_path)
+    assert findings and "windows-drive" in findings[0]
+
+
+def test_hygiene_catches_secret_shape(tmp_path):
+    token = "ghp_" + "a" * 24
+    (tmp_path / "notes.md").write_text(f"token: {token}\n", encoding="utf-8")
+    findings = repo_hygiene.check_secrets(tmp_path)
+    assert findings and "github-token" in findings[0]
+
+
+def test_hygiene_catches_crlf(tmp_path):
+    (tmp_path / "notes.md").write_bytes(b"line one\r\nline two\r\n")
+    findings = repo_hygiene.check_line_endings(tmp_path)
+    assert findings and "CRLF" in findings[0]
+
+
+def test_hygiene_catches_agent_file(tmp_path):
+    agent_name = "CLAUDE" + ".md"
+    (tmp_path / agent_name).write_text("agent notes\n", encoding="utf-8")
+    findings = repo_hygiene.check_agent_files(tmp_path)
+    assert findings and "Coding Agent" in findings[0]
+
+
+def test_hygiene_catches_excluded_weight_file(tmp_path):
+    (tmp_path / "model.pth").write_bytes(b"weights")
+    findings = repo_hygiene.check_excluded_content(tmp_path)
+    assert findings and "weights" in findings[0]
